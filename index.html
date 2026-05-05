@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARSLIB XVIII | Мистецька Бібліотека XVIII Століття</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #08080a;
+            --panel-bg: #121214;
+            --accent-gold: #d4af37;
+            --accent-gold-glow: rgba(212, 175, 55, 0.4);
+            --text-primary: #f0f0f0;
+            --text-secondary: #a0a0a5;
+            --glass: rgba(18, 18, 20, 0.9);
+            --border-color: rgba(212, 175, 55, 0.25);
+            --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.8);
+            --transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 50%, #1a1a1e 0%, #08080a 100%);
+        }
+
+        h1, h2, h3, .logo { font-family: 'Playfair Display', serif; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: var(--accent-gold); border-radius: 10px; }
+
+        .overlay-texture {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+            opacity: 0.1; pointer-events: none; z-index: 1000;
+        }
+
+        /* Header */
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2.5rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: linear-gradient(to bottom, rgba(8,8,10,1), rgba(8,8,10,0));
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.1);
+        }
+
+        .logo {
+            font-size: 2.2rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo .gold { color: var(--accent-gold); text-shadow: 0 0 20px var(--accent-gold-glow); }
+        .logo .sub { font-size: 0.9rem; opacity: 0.5; font-family: 'Inter'; letter-spacing: 1px; }
+
+        .nav-categories { display: flex; gap: 2rem; }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            padding: 0.5rem 0;
+            position: relative;
+            transition: var(--transition);
+        }
+
+        .nav-btn::after {
+            content: '';
+            position: absolute;
+            bottom: -5px; left: 0;
+            width: 0; height: 2px;
+            background: var(--accent-gold);
+            transition: var(--transition);
+        }
+
+        .nav-btn:hover, .nav-btn.active { color: var(--accent-gold); }
+        .nav-btn.active::after { width: 100%; }
+
+        .search-area {
+            position: relative;
+        }
+
+        .search-area input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            width: 280px;
+            font-family: inherit;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .search-area input:focus {
+            width: 350px;
+            border-color: var(--accent-gold);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px var(--accent-gold-glow);
+        }
+
+        /* Main Content */
+        .hero-banner {
+            height: 40vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 10%;
+        }
+
+        .hero-banner h1 { font-size: 4rem; margin-bottom: 1rem; letter-spacing: -1px; }
+        .hero-banner p { color: var(--text-secondary); font-size: 1.2rem; max-width: 600px; font-weight: 300; margin-bottom: 2.5rem; }
+
+        .btn-primary {
+            padding: 1rem 2rem;
+            background: var(--accent-gold);
+            color: #000;
+            border: none;
+            border-radius: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: 'Inter';
+        }
+
+        .btn-primary:hover {
+            background: #fff;
+            transform: scale(1.05);
+            box-shadow: 0 0 30px var(--accent-gold-glow);
+        }
+
+        .gallery-container {
+            padding: 0 5% 5rem;
+        }
+
+        .art-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 3rem;
+        }
+
+        /* Art Card */
+        .art-card {
+            background: var(--panel-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            position: relative;
+        }
+
+        .art-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            border-color: var(--border-color);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .img-container {
+            height: 400px;
+            background: #050505;
+            overflow: hidden;
+        }
+
+        .art-card img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 1.5s ease;
+        }
+
+        .art-card:hover img { transform: scale(1.1); }
+
+        .card-info {
+            padding: 2rem;
+            background: linear-gradient(to top, #121214, rgba(18, 18, 20, 0.8));
+        }
+
+        .card-title { font-size: 1.3rem; margin-bottom: 0.5rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card-artist { color: var(--accent-gold); font-size: 0.9rem; font-weight: 600; opacity: 0.8; }
+
+        /* Loader */
+        .loader {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 10rem 0;
+        }
+
+        .spinner {
+            width: 60px; height: 60px;
+            border: 4px solid rgba(212, 175, 55, 0.1);
+            border-top: 4px solid var(--accent-gold);
+            border-radius: 50%;
+            animation: spin 1.2s infinite cubic-bezier(0.5, 0.1, 0.4, 0.9);
+            margin: 0 auto 2rem;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Modal Details */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.98);
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .modal.active { display: block; opacity: 1; }
+
+        .modal-container {
+            width: 95%; height: 90%;
+            max-width: 1400px;
+            margin: 2.5% auto;
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            display: grid;
+            grid-template-columns: 1.3fr 0.7fr;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 100px rgba(0,0,0,1);
+        }
+
+        .modal-view {
+            background: #000;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .modal-view img {
+            max-width: 100%;
+            max-height: 75vh;
+            box-shadow: 0 0 60px rgba(0,0,0,0.8);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .modal-content {
+            padding: 4rem;
+            overflow-y: auto;
+            border-left: 1px solid rgba(212, 175, 55, 0.1);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 30px; right: 40px;
+            font-size: 3rem;
+            color: #fff;
+            cursor: pointer;
+            z-index: 1100;
+            transition: var(--transition);
+        }
+
+        .close-btn:hover { color: var(--accent-gold); transform: rotate(90deg); }
+
+        .m-title { font-size: 3.5rem; line-height: 1.1; margin-bottom: 1rem; }
+        .m-artist { color: var(--accent-gold); font-size: 1.4rem; margin-bottom: 2rem; font-style: italic; }
+        
+        .m-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .tag {
+            padding: 0.4rem 1.2rem;
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--accent-gold);
+        }
+
+        .m-summary {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 3rem;
+        }
+
+        .m-summary p { margin-bottom: 1.5rem; }
+
+        /* Wiki btn removed as per request */
+
+        /* Footer */
+        footer {
+            padding: 5rem;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: #050507;
+        }
+
+        footer p { color: var(--text-secondary); font-size: 0.9rem; letter-spacing: 1px; }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .modal-container { grid-template-columns: 1fr; overflow-y: auto; height: 95%; }
+            .modal-content { padding: 2rem; border-left: none; }
+            .hero-banner h1 { font-size: 3rem; }
+        }
+
+        @media (max-width: 768px) {
+            .main-header { flex-direction: column; gap: 1.5rem; }
+            .nav-categories { display: none; }
+            .search-area input { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay-texture"></div>
+
+    <header class="main-header">
+        <div class="logo" onclick="location.reload()">
+            <span class="gold">XVIII Століття</span>
+            <span class="sub">XVIII CENTURY</span>
+        </div>
+        <nav class="nav-categories">
+            <button class="nav-btn active" data-query="18th century art">Бібліотека</button>
+            <button class="nav-btn" data-query="Baroque art">Бароко</button>
+            <button class="nav-btn" data-query="Rococo art">Рококо</button>
+            <button class="nav-btn" data-query="Classicism art">Класицизм</button>
+        </nav>
+        <div class="search-area">
+            <input type="text" id="searchInput" placeholder="Шукати шедевр чи майстра...">
+        </div>
+    </header>
+
+    <section class="hero-banner">
+        <h1>Скарби XVIII Століття</h1>
+        <p>Досліджуйте величну епоху класичного мистецтва. Від драматичного бароко до витонченого рококо.</p>
+        <button class="btn-primary" onclick="openRandomMasterpiece()">Випадковий шедевр</button>
+    </section>
+
+    <main class="gallery-container">
+        <div id="artGrid" class="art-grid">
+            <!-- Items injected by JS -->
+        </div>
+        <div id="scrollAnchor" style="height: 50px; margin-top: 2rem;"></div>
+        <div id="bottomLoader" class="loader" style="display: none;">
+            <div class="spinner" style="width: 40px; height: 40px;"></div>
+        </div>
+    </main>
+
+    <div id="artModal" class="modal">
+        <span class="close-btn">&times;</span>
+        <div class="modal-container">
+            <div class="modal-view">
+                <img id="mImg" src="" alt="">
+            </div>
+            <div class="modal-content">
+                <div class="m-meta">
+                    <span class="tag" id="mDate">1750</span>
+                    <span class="tag" id="mTech">Олія</span>
+                </div>
+                <h2 class="m-title" id="mTitle">Назва</h2>
+                <h3 class="m-artist" id="mArtist">Художник</h3>
+                <div class="m-summary" id="mSummary">
+                    <!-- Wiki content -->
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 ARSLIB XVIII. Цифрова архівація мистецтва XVIII століття.</p>
+        <p style="margin-top:10px; opacity:0.5;">Дані: Cleveland Museum of Art API & Wikipedia Content Service.</p>
+    </footer>
+
+    <script>
+        const API_URL = "https://openaccess-api.clevelandart.org/api/artworks/";
+        const WIKI_URL = "https://en.wikipedia.org/api/rest_v1/page/summary/";
+        
+        const artGrid = document.getElementById('artGrid');
+        const searchInput = document.getElementById('searchInput');
+        const modal = document.getElementById('artModal');
+        const closeBtn = document.querySelector('.close-btn');
+
+        let currentData = [];
+        let currentQuery = "18th century art";
+        let skip = 0;
+        let isLoading = false;
+        let allLoaded = false;
+
+        async function fetchArt(query = "18th century art", append = false) {
+            if (isLoading || allLoaded) return;
+            isLoading = true;
+            currentQuery = query;
+
+            if (!append) {
+                skip = 0;
+                allLoaded = false;
+                artGrid.innerHTML = `
+                    <div class="loader">
+                        <div class="spinner"></div>
+                        <p>Шукаємо "${query}" в архівах музею...</p>
+                    </div>
+                `;
+            } else {
+                document.getElementById('bottomLoader').style.display = 'block';
+            }
+
+            try {
+                const response = await fetch(`${API_URL}?q=${encodeURIComponent(query)}&has_image=1&limit=30&skip=${skip}`);
+                const data = await response.json();
+                const artworks = data.data || [];
+                
+                if (artworks.length < 30) allLoaded = true;
+
+                if (!append) {
+                    currentData = artworks;
+                    // Shuffle logic for initial load
+                    currentData.sort(() => Math.random() - 0.5);
+                    renderArt(currentData);
+                } else {
+                    currentData = [...currentData, ...artworks];
+                    renderArt(artworks, true);
+                }
+
+                skip += 30;
+            } catch (e) {
+                if (!append) artGrid.innerHTML = `<div class="loader"><p>Помилка зв'язку з музеєм.</p></div>`;
+            } finally {
+                isLoading = false;
+                document.getElementById('bottomLoader').style.display = 'none';
+            }
+        }
+
+        function renderArt(artworks, append = false) {
+            if (!append) artGrid.innerHTML = '';
+            
+            if (!artworks || artworks.length === 0) {
+                if (!append) artGrid.innerHTML = `<div class="loader"><p>Нічого не знайдено.</p></div>`;
+                return;
+            }
+
+            artworks.forEach(work => {
+                if (!work.images || !work.images.web) return;
+                
+                const card = document.createElement('div');
+                card.className = 'art-card';
+                card.innerHTML = `
+                    <div class="img-container">
+                        <img src="${work.images.web.url}" alt="${work.title}" loading="lazy">
+                    </div>
+                    <div class="card-info">
+                        <h3 class="card-title">${work.title}</h3>
+                        <p class="card-artist">${work.creators[0]?.description || 'Невідомий майстер'}</p>
+                    </div>
+                `;
+                card.onclick = () => showDetails(work);
+                artGrid.appendChild(card);
+            });
+        }
+
+        const TECHNIQUE_MAP = {
+            "oil on canvas": "Олія на полотні",
+            "oil on wood": "Олія на дереві",
+            "oil on panel": "Олія на панелі",
+            "watercolor": "Акварель",
+            "engraving": "Гравюра",
+            "etching": "Офорт",
+            "marble": "Мармур",
+            "bronze": "Бронза",
+            "terracotta": "Теракота",
+            "graphite": "Графіт",
+            "chalk": "Крейда",
+            "ink": "Туш",
+            "pen and ink": "Перо та туш",
+            "sculpture": "Скульптура"
+        };
+
+        function translateTechnique(tech) {
+            if (!tech) return "Класична техніка";
+            const lower = tech.toLowerCase();
+            for (const [en, ua] of Object.entries(TECHNIQUE_MAP)) {
+                if (lower.includes(en)) return ua;
+            }
+            return tech; // Fallback to original if no match
+        }
+
+        async function translateText(text) {
+            if (!text || text.trim() === "") return "";
+            try {
+                const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=uk&dt=t&q=${encodeURIComponent(text)}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                return data[0].map(item => item[0]).join('');
+            } catch (e) {
+                return text; // Return original if translation fails
+            }
+        }
+
+        async function showDetails(work) {
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+            
+            document.getElementById('mImg').src = work.images.web.url;
+            const summaryBox = document.getElementById('mSummary');
+            summaryBox.innerHTML = '<p>Переклад та пошук інформації...</p>';
+
+            // Translate basic info
+            const [translatedTitle, translatedArtist, translatedDate, translatedTech] = await Promise.all([
+                translateText(work.title),
+                translateText(work.creators[0]?.description || 'Майстер XVIII століття'),
+                translateText(work.creation_date || 'XVIII Століття'),
+                translateText(translateTechnique(work.technique))
+            ]);
+
+            document.getElementById('mTitle').textContent = translatedTitle;
+            document.getElementById('mArtist').textContent = translatedArtist;
+            document.getElementById('mDate').textContent = translatedDate;
+            document.getElementById('mTech').textContent = translatedTech;
+
+            let fullDescription = "";
+            
+            // 1. Add Museum Metadata (Translated)
+            if (work.wall_description || work.description) {
+                const rawDesc = (work.wall_description || "") + " " + (work.description || "");
+                const translatedDesc = await translateText(rawDesc);
+                fullDescription += `<p><strong>Мистецтвознавчий аналіз:</strong> ${translatedDesc}</p>`;
+            }
+            
+            if (work.creditline) {
+                const translatedCredit = await translateText(work.creditline);
+                fullDescription += `<p style="font-size: 0.8rem; opacity: 0.6; margin-top: 1rem;"><strong>Колекція:</strong> ${translatedCredit}</p>`;
+            }
+
+            // 2. Wiki Fetch Logic: Artwork Title (UK) -> Artist (UK) -> Artist (EN translated)
+            if (work.creators && work.creators.length > 0) {
+                const artistName = work.creators[0].full_name;
+                const artworkTitle = work.title;
+                
+                async function fetchWiki(query, lang) {
+                    const WIKI_QUERY = `https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts&exsentences=10&explaintext=1&titles=${encodeURIComponent(query)}&format=json&origin=*`;
+                    try {
+                        const res = await fetch(WIKI_QUERY);
+                        const data = await res.json();
+                        const pages = data.query.pages;
+                        const pageId = Object.keys(pages)[0];
+                        return (pageId !== "-1") ? pages[pageId].extract : null;
+                    } catch(e) { return null; }
+                }
+
+                try {
+                    let wikiText = await fetchWiki(artworkTitle, 'uk');
+                    if (!wikiText) wikiText = await fetchWiki(artistName, 'uk');
+                    
+                    if (!wikiText) {
+                        const enWiki = await fetchWiki(artistName, 'en');
+                        if (enWiki) {
+                            wikiText = await translateText(enWiki);
+                            wikiText = `<span style="font-size: 0.9rem; opacity: 0.7;">(Автоматичний переклад біографії):</span><br><br>` + wikiText;
+                        }
+                    }
+
+                    if (wikiText) {
+                        fullDescription += `<div style="margin-top: 2rem; border-top: 1px solid rgba(212,175,55,0.2); padding-top: 1.5rem;">
+                            <h4 style="color: var(--accent-gold); margin-bottom: 1rem;">Історична довідка:</h4>
+                            <p>${wikiText}</p>
+                        </div>`;
+                    }
+                } catch (e) {
+                    console.error("Wiki fetch error", e);
+                }
+            }
+
+            summaryBox.innerHTML = fullDescription || '<p>На жаль, детального опису українською не знайдено.</p>';
+        }
+
+        function openRandomMasterpiece() {
+            if (currentData.length > 0) {
+                const randomWork = currentData[Math.floor(Math.random() * currentData.length)];
+                showDetails(randomWork);
+            }
+        }
+
+        // Infinite Scroll Observer
+        const observer = new IntersectionObserver((entries) => {
+            if (entries[0].isIntersecting) {
+                fetchArt(currentQuery, true);
+            }
+        }, { threshold: 0.1 });
+
+        observer.observe(document.getElementById('scrollAnchor'));
+
+        // Filters
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelector('.nav-btn.active').classList.remove('active');
+                btn.classList.add('active');
+                fetchArt(btn.dataset.query);
+            };
+        });
+
+        // Search
+        let timer;
+        searchInput.oninput = (e) => {
+            clearTimeout(timer);
+            timer = setTimeout(() => {
+                if (e.target.value.length > 2) fetchArt(e.target.value);
+                else if (e.target.value.length === 0) fetchArt("18th century art");
+            }, 600);
+        };
+
+        // Modal Close
+        closeBtn.onclick = () => {
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        };
+        window.onclick = (e) => { if (e.target === modal) closeBtn.onclick(); };
+
+        // Init
+        fetchArt();
+    </script>
+</body>
+</html>
